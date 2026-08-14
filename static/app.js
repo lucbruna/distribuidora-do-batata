@@ -484,7 +484,11 @@ async function finalizarVenda() {
     let msg = `Venda #${v.numero} registrada!`;
     if (PAGAMENTO === 'Dinheiro' && v.troco > 0) msg += ` Troco: ${fmt(v.troco)}`;
     toast(msg);
-    imprimirComprovante(v);
+    if (PAGAMENTO === 'Dinheiro' && v.troco > 0) {
+      mostrarTroco(v);
+    } else {
+      imprimirComprovante(v);
+    }
     if (PAGAMENTO === 'PIX') mostrarPix(v.total);
     CARRINHO = [];
     $('cartDesconto').value = '0';
@@ -543,6 +547,16 @@ function imprimirComprovante(v) {
     <script>window.onload=function(){window.print()}<\/script>
   </body></html>`);
   w.document.close();
+}
+function mostrarTroco(v) {
+  abrirModal('Venda concluída', `
+    <div class="text-center py-2">
+      <p class="text-xs text-slate-400 mb-2">Venda #${esc(v.numero)} — Troco do cliente</p>
+      <p class="text-5xl font-black text-success mb-4">${fmt(v.troco)}</p>
+      <p class="text-[11px] text-slate-400">Recebido: ${fmt(v.valor_recebido)} · Total: ${fmt(v.total)}</p>
+    </div>`, () => imprimirComprovante(v));
+  $('modalConfirm').textContent = 'Imprimir Comprovante';
+  $('modalConfirm').style.background = '#22c55e';
 }
 
 /* ================= PEDIDOS ================= */
@@ -1215,7 +1229,7 @@ async function relComissao() {
     const th = $('relTabela').closest('table').querySelector('thead');
     if (th) th.innerHTML = '<tr><th class="text-left px-3 py-2">Vendedor</th><th class="text-left px-3 py-2">Vendas</th><th class="text-right px-3 py-2">Total</th><th class="text-right px-3 py-2">Comissão</th></tr>';
     $('relTabela').innerHTML = r.vendedores.map((v) => `
-      <tr class="border-t border-slate-800/50">
+      <tr class="border-t border-slate-800/50 hover:bg-navy-950/50">
         <td class="px-3 py-2 text-xs font-black text-gold">${esc(v.usuario)}</td>
         <td class="px-3 py-2 text-xs text-slate-400">${v.n} vendas</td>
         <td class="px-3 py-2 text-xs text-right">${fmt(v.total)}</td>
@@ -1240,7 +1254,7 @@ async function relFechamentos() {
     const th = $('relTabela').closest('table').querySelector('thead');
     if (th) th.innerHTML = '<tr><th class="text-left px-3 py-2">#</th><th class="text-left px-3 py-2">Status</th><th class="text-left px-3 py-2">Aberto em</th><th class="text-right px-3 py-2">Dinheiro</th><th class="text-right px-3 py-2">PIX</th><th class="text-right px-3 py-2">Cartão</th><th class="text-right px-3 py-2">Total</th><th class="text-right px-3 py-2">Mov.</th></tr>';
     $('relTabela').innerHTML = r.fechamentos.map((c) => `
-      <tr class="border-t border-slate-800/50 ${c.aberto ? 'bg-success/5' : ''}">
+      <tr class="border-t border-slate-800/50 ${c.aberto ? 'bg-success/5' : ''} hover:bg-navy-950/50">
         <td class="px-3 py-2 text-xs font-black text-gold">#${esc(c.id)}</td>
         <td class="px-3 py-2 text-xs"><span class="font-black ${c.aberto ? 'text-success' : 'text-slate-400'}">${c.aberto ? 'Aberto' : 'Fechado'}</span></td>
         <td class="px-3 py-2 text-xs text-slate-400">${esc(fmtData(c.aberto_em))}</td>
@@ -1302,15 +1316,18 @@ async function carregarEtiquetas() {
     const r = await api('/api/produtos');
     ETI_PRODUTOS = (r.produtos || []).filter((p) => p.ativo);
     $('etiLista').innerHTML = ETI_PRODUTOS.map((p) => `
-      <label class="flex items-center gap-3 bg-navy-950 rounded-xl p-3 border border-slate-800 cursor-pointer hover:border-gold">
-        <input type="checkbox" class="eti-check" data-id="${p.id}" ${p.estoque > 0 ? 'checked' : ''}>
-        ${p.imagem ? `<img class="w-10 h-10 object-contain" src="${esc(p.imagem)}" alt="">` : '<i class="fa-solid fa-bottle-water text-2xl text-slate-600 w-10 text-center"></i>'}
+      <label class="group flex items-center gap-3 bg-navy-950 rounded-xl p-3 border border-slate-800 cursor-pointer hover:border-gold transition-colors">
+        <input type="checkbox" class="eti-check w-4 h-4 accent-gold shrink-0" data-id="${p.id}" ${p.estoque > 0 ? 'checked' : ''}>
+        <div class="w-10 h-10 shrink-0 flex items-center justify-center">
+          ${p.imagem ? `<img class="w-10 h-10 object-contain" src="${esc(p.imagem)}" alt="">` : '<i class="fa-solid fa-bottle-water text-2xl text-slate-600"></i>'}
+        </div>
         <div class="flex-1 min-w-0">
           <p class="text-[11px] font-black leading-tight truncate">${esc(p.nome)}</p>
-          <p class="text-[10px] text-gold font-black">${fmt(p.preco)}</p>
-          <p class="text-[9px] text-slate-500">${p.estoque} un · ${esc(p.codigo_barras || 'sem código')}</p>
+          <p class="text-[13px] text-gold font-black mt-0.5">${fmt(p.preco)}</p>
+          <p class="text-[9px] text-slate-500 mt-0.5">${p.estoque} un · ${esc(p.codigo_barras || 'sem código')}</p>
         </div>
       </label>`).join('') || '<p class="text-slate-500 text-xs col-span-full text-center py-8">Nenhum produto</p>';
+    const et = $('etiTotal'); if (et) et.textContent = ETI_PRODUTOS.length + ' produtos';
   } catch (e) { toast(e.message, 'erro'); }
 }
 function etiSelecionarTodos(v) {
@@ -1321,10 +1338,13 @@ function imprimirEtiquetas() {
   if (!ids.length) { toast('Selecione ao menos uma etiqueta', 'erro'); return; }
   const prods = ETI_PRODUTOS.filter((p) => ids.includes(p.id));
   const eti = prods.map((p) => `
-    <div class="eti" style="width:50mm;height:30mm;padding:3mm;box-sizing:border-box;border:1px dashed #999;display:flex;flex-direction:column;justify-content:center;font-family:Arial,sans-serif;page-break-inside:avoid">
-      <div style="font-size:11px;font-weight:bold;line-height:1.1;max-height:22px;overflow:hidden">${esc(p.nome)}</div>
-      <div style="font-size:18px;font-weight:bold;color:#000">${fmt(p.preco)}</div>
-      <div style="font-size:8px;color:#333">${esc(p.codigo_barras || '')}</div>
+    <div class="eti" style="width:50mm;height:30mm;padding:2.5mm;box-sizing:border-box;border:1px solid #333;display:flex;flex-direction:column;justify-content:space-between;font-family:Arial,sans-serif;page-break-inside:avoid">
+      <div style="font-size:7px;font-weight:bold;letter-spacing:0.5px;color:#000;text-transform:uppercase">Distribuidora do Batata</div>
+      <div style="font-size:11px;font-weight:bold;line-height:1.05;max-height:24px;overflow:hidden;color:#000">${esc(p.nome)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end">
+        <div style="font-size:20px;font-weight:bold;color:#000">${fmt(p.preco)}</div>
+        <div style="font-size:7px;color:#333;text-align:right">${esc(p.codigo_barras || '')}</div>
+      </div>
     </div>`).join('');
   const w = window.open('', '_blank', 'width=400,height=600');
   w.document.write(`<html><head><title>Etiquetas</title><style>

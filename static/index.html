@@ -433,12 +433,12 @@
       <section id="panel-financeiro" class="panel hidden">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-black uppercase tracking-tighter">Financeiro</h2>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <button onclick="enviarResumoFinanceiroWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5a] text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-brands fa-whatsapp mr-1"></i>Enviar Resumo</button>
               <button id="btnAbrirCaixa" onclick="abrirFormCaixa()" class="bg-success hover:bg-emerald-500 text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-vault mr-1"></i>Abrir Caixa</button>
               <button id="btnFecharCaixa" onclick="fecharCaixa()" class="bg-danger hover:bg-red-500 text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-lock mr-1"></i>Fechar Caixa</button>
-              <button onclick="abrirFormSangria()" class="bg-navy-800 hover:bg-navy-850 text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Sangria</button>
-              <button onclick="abrirFormSuprimento()" class="bg-navy-800 hover:bg-navy-850 text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-arrow-down-left mr-1"></i>Suprimento</button>
+              <button onclick="abrirFormSangria()" class="bg-danger/20 hover:bg-danger/30 text-danger border border-danger/30 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Sangria</button>
+              <button onclick="abrirFormSuprimento()" class="bg-success/20 hover:bg-success/30 text-success border border-success/30 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-arrow-down-left mr-1"></i>Suprimento</button>
             </div>
         </div>
         <div class="grid grid-cols-12 gap-6">
@@ -458,7 +458,7 @@
               <h3 class="text-xs font-bold uppercase text-slate-400">Movimentações</h3>
               <button onclick="abrirFormMov()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Nova</button>
             </div>
-            <div class="overflow-y-auto max-h-96">
+            <div class="overflow-auto max-h-96">
               <table class="w-full text-sm">
                 <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
                   <tr><th class="text-left px-3 py-2">Data</th><th class="text-left px-3 py-2">Tipo</th><th class="text-left px-3 py-2">Descrição</th><th class="text-right px-3 py-2">Valor</th></tr>
@@ -506,7 +506,7 @@
       <section id="panel-relatorios" class="panel hidden">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-black uppercase tracking-tighter">Relatórios</h2>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <input id="relDe" type="date" class="bg-navy-900 border border-slate-800 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-gold">
             <span class="text-slate-500 text-xs">até</span>
             <input id="relAte" type="date" class="bg-navy-900 border border-slate-800 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-gold">
@@ -525,7 +525,7 @@
               <h3 id="relTitulo" class="text-xs font-bold uppercase text-slate-400">Relatório de Vendas</h3>
               <span id="relTotal" class="text-sm font-black text-success"></span>
             </div>
-            <div class="overflow-y-auto max-h-96">
+            <div class="overflow-auto max-h-96">
               <table class="w-full text-sm">
                 <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
                   <tr><th class="text-left px-3 py-2">Nº</th><th class="text-left px-3 py-2">Data</th><th class="text-left px-3 py-2">Cliente</th><th class="text-left px-3 py-2">Pagamento</th><th class="text-right px-3 py-2">Total</th></tr>
@@ -639,11 +639,14 @@
 
       <!-- ===== PAINEL: ETIQUETAS ===== -->
       <section id="panel-etiquetas" class="panel hidden">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-black uppercase tracking-tighter">Etiquetas de Preço</h2>
+        <div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+          <div>
+            <h2 class="text-lg font-black uppercase tracking-tighter">Etiquetas de Preço</h2>
+            <p id="etiTotal" class="text-[11px] text-slate-500 font-bold"></p>
+          </div>
           <div class="flex items-center gap-2">
-            <button onclick="etiSelecionarTodos(true)" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Selecionar Todos</button>
-            <button onclick="etiSelecionarTodos(false)" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Limpar</button>
+            <button onclick="etiSelecionarTodos(true)" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-check-double mr-1"></i>Selecionar Todos</button>
+            <button onclick="etiSelecionarTodos(false)" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-eraser mr-1"></i>Limpar</button>
             <button onclick="imprimirEtiquetas()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-print mr-1"></i>Imprimir Selecionadas</button>
           </div>
         </div>
@@ -666,17 +669,23 @@
           </div>
         </div>
         <div id="pdvClienteBox" class="mb-3">
-          <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Cliente (opcional)</label>
+          <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block flex items-center gap-1"><i class="fa-solid fa-user text-gold/70"></i> Cliente (opcional)</label>
           <select id="pdvCliente" onchange="selecionarClientePDV()" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-gold">
             <option value="">Consumidor Final</option>
           </select>
-          <div id="pdvClienteInfo" class="hidden mt-2 text-[10px] text-slate-400 bg-navy-950 rounded-lg p-2 space-y-1">
-            <div class="flex justify-between"><span>Pontos:</span><span id="pdvPontos" class="font-black text-gold">0</span></div>
+          <div id="pdvClienteInfo" class="hidden mt-2 text-[10px] text-slate-400 bg-navy-950 rounded-xl p-3 border border-gold/20 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-1"><i class="fa-solid fa-star text-gold text-[9px]"></i> Pontos</span>
+              <span id="pdvPontos" class="font-black text-gold">0</span>
+            </div>
             <div class="flex items-center justify-between gap-2">
-              <span>Usar pontos:</span>
+              <span>Usar pontos</span>
               <input id="pdvPontosResgate" type="number" min="0" value="0" oninput="atualizarTotais()" class="w-20 bg-navy-900 border border-slate-800 rounded-lg py-1 px-2 text-right text-xs focus:outline-none focus:border-gold">
             </div>
-            <div class="flex justify-between text-success"><span>Desconto pontos:</span><span id="pdvDescontoPontos">R$ 0,00</span></div>
+            <div class="flex items-center justify-between text-success pt-1 border-t border-slate-800">
+              <span>Desconto</span>
+              <span id="pdvDescontoPontos" class="font-black">R$ 0,00</span>
+            </div>
           </div>
         </div>
 
@@ -699,12 +708,15 @@
           <span class="text-sm font-black uppercase tracking-tighter">Total:</span>
           <span id="cartTotal" class="text-2xl font-black text-success leading-none">R$ 0,00</span>
         </div>
-        <div id="pdvRecebidoBox" class="hidden mt-2 pt-2 border-t border-slate-800 space-y-1">
+        <div id="pdvRecebidoBox" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-2">
           <div class="flex justify-between text-[11px] font-bold text-slate-500 items-center">
-            <span>Valor Recebido (R$):</span>
+            <span>Valor Recebido (R$)</span>
             <input id="pdvRecebido" type="number" min="0" step="0.01" value="0" oninput="atualizarTotais()" class="w-24 bg-navy-950 border border-slate-800 rounded-lg py-1 px-2 text-right text-xs focus:outline-none focus:border-gold">
           </div>
-          <div class="flex justify-between text-[11px] font-bold text-success"><span>Troco:</span><span id="pdvTroco">R$ 0,00</span></div>
+          <div class="flex items-center justify-between bg-navy-950 rounded-lg px-3 py-2">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Troco</span>
+            <span id="pdvTroco" class="text-base font-black text-gold">R$ 0,00</span>
+          </div>
         </div>
       </div>
 
