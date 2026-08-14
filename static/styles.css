@@ -1,0 +1,20 @@
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+.sidebar-item-active { background-color: #facc15; color: #0f172a; }
+.hidden { display: none !important; }
+.chart-container { height: 200px; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.login-user.selected { border-color: #facc15; color: #facc15; }
+
+.pay-btn.ring-2 { box-shadow: 0 0 0 2px #facc15; }
+
+#modal { animation: fadeIn .15s ease; }
+#modal > div { animation: slideUp .2s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+#toasts > div { animation: slideUp .2s ease; }

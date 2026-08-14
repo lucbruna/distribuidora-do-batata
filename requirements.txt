@@ -1,0 +1,3 @@
+# Backend padrao (SQLite) usa apenas a biblioteca padrao do Python — nenhuma dependencia.
+# Para usar Postgres, instale psycopg2-binary (ver docker-compose.yml / var DB_BACKEND=postgres):
+psycopg2-binary>=2.9

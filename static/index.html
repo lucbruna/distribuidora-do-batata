@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Distribuidora do Batata — Painel Comercial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdn.plot.ly/plotly-3.1.1.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#020617">
+  <script>
+    // Guarda: se aberto direto pelo arquivo (file://), o sistema não funciona sem o servidor.
+    if (window.location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var d = document.createElement('div');
+        d.id = 'fileGuard';
+        d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#020617;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
+        d.innerHTML =
+          '<div style="max-width:440px;text-align:center;padding:24px">' +
+          '<img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_c630070dad_0edde9d9cce5d384.png" style="width:80px;height:80px;border-radius:50%;margin-bottom:16px" alt="Mascote">' +
+          '<h1 style="font-size:20px;font-weight:900;color:#facc15;text-transform:uppercase;margin-bottom:8px">Distribuidora do Batata</h1>' +
+          '<p style="font-size:13px;color:#94a3b8;margin-bottom:16px">Este sistema precisa do servidor para funcionar (banco de dados SQLite).</p>' +
+          '<div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:16px;text-align:left;font-size:12px;margin-bottom:16px">' +
+          '<p style="font-weight:700;margin-bottom:8px">Como abrir corretamente:</p>' +
+          '<p style="color:#94a3b8;margin-bottom:6px">1. Feche esta página.</p>' +
+          '<p style="color:#94a3b8;margin-bottom:6px">2. Dê dois cliques em <b style="color:#facc15">iniciar.bat</b> na pasta do sistema.</p>' +
+          '<p style="color:#94a3b8">3. O navegador abrirá sozinho em http://localhost:8000</p>' +
+          '</div>' +
+          '<button onclick="location.href=\'http://localhost:8000\'" style="background:#facc15;color:#020617;font-weight:900;border:none;border-radius:12px;padding:12px 24px;font-size:12px;text-transform:uppercase;cursor:pointer">Abrir pelo servidor</button>' +
+          '</div>';
+        document.body.appendChild(d);
+      });
+    }
+  </script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#020617', 900: '#0f172a', 850: '#1e293b', 800: '#334155' },
+            gold: { DEFAULT: '#facc15', hover: '#eab308' },
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f97316',
+            info: '#3b82f6'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-navy-950 text-white font-sans flex h-screen overflow-hidden">
+
+  <!-- ============ BANNER OFFLINE (fila de vendas) ============ -->
+  <div id="offlineBanner" class="hidden fixed top-2 left-1/2 -translate-x-1/2 z-[60] bg-warning/20 border border-warning/40 text-warning px-4 py-2 rounded-xl text-[11px] font-black uppercase flex items-center gap-2 shadow-xl">
+    <i class="fa-solid fa-wifi"></i> <span id="offlineTexto"></span>
+  </div>
+
+  <!-- ============ TELA DE LOGIN ============ -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-navy-950 flex items-center justify-center">
+    <div class="w-full max-w-sm mx-4">
+      <div class="flex flex-col items-center mb-8">
+        <img class="w-20 h-20 rounded-full mb-3" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_c630070dad_0edde9d9cce5d384.png" alt="Mascote Distribuidora do Batata">
+        <h1 class="text-2xl font-black text-gold uppercase tracking-tighter text-center">Distribuidora do<br>Batata</h1>
+        <p class="text-xs text-slate-400 mt-2 font-medium">Painel Comercial — Entre com sua conta</p>
+      </div>
+      <div class="bg-navy-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Usuário</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-user="admin" class="login-user bg-navy-950 border border-slate-800 rounded-xl py-2.5 text-xs font-black uppercase hover:border-gold transition-colors">Admin</button>
+            <button data-user="vendedor" class="login-user bg-navy-950 border border-slate-800 rounded-xl py-2.5 text-xs font-black uppercase hover:border-gold transition-colors">Vendedor</button>
+            <button data-user="estoquista" class="login-user bg-navy-950 border border-slate-800 rounded-xl py-2.5 text-xs font-black uppercase hover:border-gold transition-colors">Estoquista</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Senha</label>
+          <input id="loginPass" type="password" placeholder="Digite a senha..." class="w-full bg-navy-950 border border-slate-800 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-gold">
+        </div>
+        <p id="loginErro" class="hidden text-[11px] font-bold text-danger"></p>
+        <button id="loginEnter" class="w-full bg-gold hover:bg-gold-hover text-navy-950 font-black py-3 rounded-xl uppercase tracking-tighter transition-colors">Entrar</button>
+        <p class="text-[10px] text-slate-500 text-center">Senhas padrão: admin / vendedor / estoquista</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar" class="w-60 bg-navy-950 border-r border-slate-800 flex flex-col shrink-0">
+    <div class="p-4 mb-4">
+      <div class="flex items-center gap-3">
+        <img class="w-12 h-12 rounded-full" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_c630070dad_0edde9d9cce5d384.png" alt="Mascote Distribuidora do Batata">
+        <div class="leading-tight">
+          <h1 class="text-xs font-black text-gold uppercase tracking-tighter">Distribuidora do</h1>
+          <h1 class="text-xl font-black text-gold uppercase leading-none tracking-tighter">Batata</h1>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-2 space-y-1 overflow-y-auto no-scrollbar">
+      <a href="#" data-module="dashboard" class="menu-item sidebar-item-active flex items-center gap-3 px-4 py-2.5 rounded-lg font-bold text-sm">
+        <i class="fa-solid fa-gauge-high"></i> Dashboard
+      </a>
+      <a href="#" data-module="pdv" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-cash-register"></i> PDV (Vendas)
+      </a>
+      <a href="#" data-module="pedidos" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-receipt"></i> Pedidos
+      </a>
+      <a href="#" data-module="clientes" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-users"></i> Clientes
+      </a>
+      <a href="#" data-module="whatsapp" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-brands fa-whatsapp"></i> WhatsApp
+      </a>
+      <a href="#" data-module="produtos" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-box"></i> Produtos
+      </a>
+      <a href="#" data-module="estoque" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-warehouse"></i> Estoque
+      </a>
+      <a href="#" data-module="compras" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-cart-shopping"></i> Compras (Fornecedores)
+      </a>
+      <a href="#" data-module="financeiro" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-coins"></i> Financeiro
+      </a>
+      <a href="#" data-module="entregas" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-truck"></i> Entregas / Rotas
+      </a>
+      <a href="#" data-module="promocoes" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-percent"></i> Promoções
+      </a>
+      <a href="#" data-module="etiquetas" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-tags"></i> Etiquetas
+      </a>
+      <a href="#" data-module="relatorios" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-chart-pie"></i> Relatórios
+      </a>
+      <a href="#" data-module="usuarios" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-user-gear"></i> Usuários
+      </a>
+      <a href="#" data-module="config" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm">
+        <i class="fa-solid fa-gear"></i> Configurações
+      </a>
+      <a href="#" data-module="sair" class="menu-item flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900 transition-colors text-sm mt-4">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair
+      </a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800">
+      <div class="relative bg-gold/10 rounded-xl p-3 border border-gold/20 overflow-hidden">
+        <img class="absolute -right-2 -bottom-2 w-20 opacity-30" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_66d962c130_016201dec78fffad.png" alt="Mascote">
+        <p class="text-[10px] font-bold text-gold uppercase mb-1">Força no trabalho,</p>
+        <p class="text-xs font-black text-white uppercase leading-tight">Frio na geladeira!</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ CONTEÚDO PRINCIPAL ============ -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-y-auto no-scrollbar bg-navy-950">
+
+    <!-- HEADER -->
+    <header class="h-16 flex items-center justify-between px-6 shrink-0 z-10 bg-navy-950 border-b border-slate-800/50">
+      <div class="flex-1 max-w-xl relative">
+        <input id="buscaGlobal" type="text" placeholder="Buscar produto, cliente, pedido..." class="w-full bg-navy-900 border border-slate-800 rounded-full py-2 px-10 text-sm focus:outline-none focus:border-gold">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+        <div id="buscaResultados" class="hidden absolute top-full left-0 right-0 mt-2 bg-navy-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl z-30"></div>
+      </div>
+      <div class="flex items-center gap-4 ml-4">
+        <button class="relative text-slate-400 hover:text-white transition-colors" title="Notificações">
+          <i class="fa-solid fa-bell text-xl"></i>
+          <span id="badgeNotif" class="absolute -top-1 -right-1 bg-red-500 text-[10px] text-white w-4 h-4 flex items-center justify-center rounded-full border-2 border-navy-950 font-bold">0</span>
+        </button>
+        <button onclick="irPara('estoque')" class="relative text-slate-400 hover:text-danger transition-colors" title="Estoque baixo">
+          <i class="fa-solid fa-box-open text-xl"></i>
+          <span id="badgeEstoque" class="absolute -top-1 -right-1 bg-danger text-[10px] text-white w-4 h-4 flex items-center justify-center rounded-full border-2 border-navy-950 font-bold hidden">0</span>
+        </button>
+        <button onclick="abrirWhatsApp('Olá! Gostaria de falar com a Distribuidora do Batata. 🍺')" class="text-slate-400 hover:text-success transition-colors" title="WhatsApp"><i class="fa-brands fa-whatsapp text-xl"></i></button>
+        <div class="flex items-center gap-3 pl-4 border-l border-slate-800">
+          <div class="text-right">
+            <p id="userNome" class="text-xs font-bold leading-none">Admin</p>
+            <p id="userPerfil" class="text-[10px] text-success font-medium flex items-center justify-end gap-1"><span class="w-1.5 h-1.5 bg-success rounded-full"></span> Online</p>
+          </div>
+          <div id="userAvatar" class="w-9 h-9 rounded-full border-2 border-slate-800 bg-gold text-navy-950 flex items-center justify-center font-black text-sm">A</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-6 space-y-6">
+
+      <!-- ===== PAINEL: DASHBOARD ===== -->
+      <section id="panel-dashboard" class="panel space-y-6">
+
+        <!-- HERO BANNER -->
+        <section class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-navy-900 to-navy-800 border border-slate-800 h-44 flex items-center px-10">
+          <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+          <div class="relative z-10 flex items-center gap-8 w-full">
+            <div class="shrink-0">
+              <img class="w-32 h-32" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_c630070dad_ce165ec93aeaf27b.png" alt="Mascote com cerveja">
+            </div>
+            <div class="flex-1">
+              <h2 class="text-xs font-bold text-gold uppercase tracking-[0.2em] mb-1">Distribuidora do</h2>
+              <h2 class="text-5xl font-black text-white uppercase leading-none tracking-tighter mb-2">Batata</h2>
+              <div class="flex items-center gap-4">
+                <span class="text-xs font-bold bg-white/10 px-3 py-1 rounded-full text-white uppercase tracking-widest">Bebidas • Atacado • Varejo</span>
+                <p class="text-gold font-bold italic text-sm">Gelada no copo, alegria na mesa!</p>
+              </div>
+            </div>
+            <div class="shrink-0 flex flex-col items-end gap-3">
+              <div class="bg-gold text-navy-950 px-4 py-2 rounded-xl font-black text-sm uppercase tracking-tighter shadow-lg shadow-gold/20 flex items-center gap-2">
+                <i class="fa-solid fa-truck-fast"></i> Entrega Rápida!
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <button id="heroTelefone" onclick="abrirWhatsApp('Olá! Gostaria de falar com a Distribuidora do Batata. 🍺')" class="text-white font-bold text-xl flex items-center gap-2 hover:text-success transition-colors"><i class="fa-brands fa-whatsapp text-success text-2xl"></i> (93) 81163825</button>
+                <p class="text-slate-300 text-xs font-medium">@distribuidoradobatata</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- METRIC CARDS -->
+        <section class="grid grid-cols-5 gap-4">
+          <div class="bg-navy-900 border border-slate-800 rounded-xl p-4">
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Vendas Hoje</p>
+            <p id="kpiVendasHoje" class="text-2xl font-black text-success">R$ 0,00</p>
+            <div class="mt-2 flex items-center gap-1 text-[10px] text-success/70 font-bold"><i class="fa-solid fa-arrow-trend-up"></i> Hoje</div>
+          </div>
+          <div class="bg-navy-900 border border-slate-800 rounded-xl p-4">
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Pedidos</p>
+            <p id="kpiPedidos" class="text-2xl font-black text-white">0</p>
+            <div class="mt-2 flex items-center gap-1 text-[10px] text-success/70 font-bold"><i class="fa-solid fa-arrow-trend-up"></i> Hoje</div>
+          </div>
+          <div class="bg-navy-900 border border-slate-800 rounded-xl p-4">
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Ticket Médio</p>
+            <p id="kpiTicket" class="text-2xl font-black text-gold">R$ 0,00</p>
+            <div class="mt-2 flex items-center gap-1 text-[10px] text-gold/70 font-bold"><i class="fa-solid fa-arrow-trend-up"></i> Hoje</div>
+          </div>
+          <div class="bg-navy-900 border border-slate-800 rounded-xl p-4">
+            <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Clientes Ativos</p>
+            <p id="kpiClientes" class="text-2xl font-black text-white">0</p>
+            <div class="mt-2 flex items-center gap-1 text-[10px] text-success/70 font-bold"><i class="fa-solid fa-arrow-trend-up"></i> Cadastrados</div>
+          </div>
+          <div class="bg-danger/10 border border-danger/30 rounded-xl p-4">
+            <p class="text-[10px] font-bold text-danger uppercase mb-2">Estoque Baixo</p>
+            <div class="flex items-center justify-between">
+              <p id="kpiEstoqueBaixo" class="text-2xl font-black text-danger">0</p>
+              <button onclick="irPara('estoque')" class="text-[10px] font-black text-danger hover:underline uppercase flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Verificar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHARTS AND LISTS -->
+        <section class="grid grid-cols-12 gap-6">
+          <div class="col-span-4 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xs font-bold uppercase text-slate-400">Vendas (7 dias)</h3>
+              <div class="flex items-center gap-3 text-[10px] font-bold">
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gold"></span> Varejo</span>
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-info"></span> Atacado</span>
+              </div>
+            </div>
+            <div id="salesChart" class="chart-container"></div>
+          </div>
+
+          <div class="col-span-4 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-xs font-bold uppercase text-slate-400 mb-4">Produtos Mais Vendidos</h3>
+            <div id="topProdutos" class="space-y-3"></div>
+          </div>
+
+          <div class="col-span-4 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xs font-bold uppercase text-slate-400">Últimos Pedidos</h3>
+              <button onclick="irPara('pedidos')" class="text-slate-500 hover:text-white"><i class="fa-solid fa-arrows-rotate text-xs"></i></button>
+            </div>
+            <div id="ultimosPedidos" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- FEATURED AND ALERTS -->
+        <section class="grid grid-cols-12 gap-6 pb-6">
+          <div class="col-span-8 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xs font-bold uppercase text-slate-400">Produtos em Destaque</h3>
+              <button onclick="irPara('produtos')" class="text-[10px] font-black text-info hover:underline uppercase">Ver Todos</button>
+            </div>
+            <div id="destaques" class="grid grid-cols-6 gap-3"></div>
+          </div>
+
+          <div class="col-span-4 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xs font-bold uppercase text-slate-400">Alertas de Estoque</h3>
+              <button onclick="irPara('estoque')" class="text-[10px] font-black text-info hover:underline uppercase">Ver Todos</button>
+            </div>
+            <div id="alertasEstoque" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="flex items-center justify-between border-t border-slate-800 pt-4 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+          <div class="flex items-center gap-2"><i class="fa-solid fa-copyright"></i> Distribuidora do Batata © 2025 | Sistema de Gestão | Versão 2.0</div>
+          <div class="flex items-center gap-1">Desenvolvido com <i class="fa-solid fa-heart text-danger"></i> para o seu negócio!</div>
+        </footer>
+      </section>
+
+      <!-- ===== PAINEL: PEDIDOS ===== -->
+      <section id="panel-pedidos" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Pedidos</h2>
+          <div class="flex items-center gap-2">
+            <input id="pedFiltro" placeholder="Buscar por nº, cliente..." class="bg-navy-900 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold w-64">
+            <button onclick="carregarPedidos()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-rotate mr-1"></i>Atualizar</button>
+          </div>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Nº</th><th class="text-left px-4 py-3">Data</th><th class="text-left px-4 py-3">Cliente</th><th class="text-left px-4 py-3">Tipo</th><th class="text-left px-4 py-3">Pagamento</th><th class="text-right px-4 py-3">Total</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="pedTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: CLIENTES ===== -->
+      <section id="panel-clientes" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Clientes</h2>
+          <button onclick="abrirFormCliente()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Novo Cliente</button>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Nome</th><th class="text-left px-4 py-3">Telefone</th><th class="text-left px-4 py-3">Endereço</th><th class="text-right px-4 py-3">Pontos</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="cliTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: WHATSAPP ===== -->
+      <section id="panel-whatsapp" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">WhatsApp</h2>
+          <button onclick="abrirConfigWhatsapp()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-brands fa-whatsapp mr-1"></i>Configurar WhatsApp</button>
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+          <div class="col-span-5 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase text-slate-400">Clientes</h3>
+              <button onclick="toggleTodosClientes()" class="text-[10px] font-black text-info hover:underline uppercase">Selecionar todos</button>
+            </div>
+            <input id="wapBusca" placeholder="Buscar cliente..." class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-xs mb-3 focus:outline-none focus:border-gold">
+            <div id="wapClientes" class="space-y-1.5 overflow-y-auto max-h-96 pr-1 no-scrollbar"></div>
+          </div>
+          <div class="col-span-7 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase text-slate-400">Mensagens Pré-prontas</h3>
+              <span id="wapContador" class="text-[10px] font-black text-gold uppercase"></span>
+            </div>
+            <div id="wapMensagens" class="grid grid-cols-2 gap-3 overflow-y-auto max-h-52 pr-1 no-scrollbar mb-4"></div>
+            <div class="bg-navy-950 border border-slate-800 rounded-xl p-4">
+              <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Pré-visualização</p>
+              <div id="wapPreview" class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap"></div>
+            </div>
+            <button id="btnWapEnviar" onclick="iniciarEnvioWhatsapp()" class="w-full mt-4 bg-success hover:bg-emerald-500 text-navy-950 font-black py-3 rounded-xl uppercase tracking-tighter flex items-center justify-center gap-2 transition-all">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Enviar Mensagem
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: PRODUTOS ===== -->
+      <section id="panel-produtos" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Produtos</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="enviarCatalogoWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5a] text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-brands fa-whatsapp mr-1"></i>Enviar Catálogo</button>
+            <button onclick="abrirFormProduto()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Novo Produto</button>
+          </div>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Produto</th><th class="text-left px-4 py-3">Categoria</th><th class="text-right px-4 py-3">Preço</th><th class="text-right px-4 py-3">Estoque</th><th class="text-right px-4 py-3">ICMS</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="prodTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: ESTOQUE ===== -->
+      <section id="panel-estoque" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Estoque</h2>
+          <div class="flex items-center gap-3">
+            <p class="text-[11px] text-slate-400 font-bold">Produtos com estoque ≤ mínimo aparecem em vermelho</p>
+            <button onclick="enviarAlertaEstoqueWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5a] text-white font-black text-xs uppercase px-3 py-2 rounded-lg transition-colors"><i class="fa-brands fa-whatsapp mr-1"></i>Alertar Estoque</button>
+          </div>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Produto</th><th class="text-right px-4 py-3">Estoque</th><th class="text-right px-4 py-3">Mínimo</th><th class="text-left px-4 py-3">Status</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="estTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: COMPRAS / FORNECEDORES ===== -->
+      <section id="panel-compras" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Compras (Fornecedores)</h2>
+          <button onclick="abrirFormFornecedor()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Novo Fornecedor</button>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Fornecedor</th><th class="text-left px-4 py-3">Contato</th><th class="text-left px-4 py-3">Telefone</th><th class="text-left px-4 py-3">E-mail</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="forTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: FINANCEIRO ===== -->
+      <section id="panel-financeiro" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Financeiro</h2>
+            <div class="flex gap-2">
+              <button onclick="enviarResumoFinanceiroWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5a] text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-brands fa-whatsapp mr-1"></i>Enviar Resumo</button>
+              <button id="btnAbrirCaixa" onclick="abrirFormCaixa()" class="bg-success hover:bg-emerald-500 text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-vault mr-1"></i>Abrir Caixa</button>
+              <button id="btnFecharCaixa" onclick="fecharCaixa()" class="bg-danger hover:bg-red-500 text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-lock mr-1"></i>Fechar Caixa</button>
+              <button onclick="abrirFormSangria()" class="bg-navy-800 hover:bg-navy-850 text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Sangria</button>
+              <button onclick="abrirFormSuprimento()" class="bg-navy-800 hover:bg-navy-850 text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-arrow-down-left mr-1"></i>Suprimento</button>
+            </div>
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+          <div class="col-span-5 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-xs font-bold uppercase text-slate-400 mb-4">Caixa</h3>
+            <div id="caixaStatus" class="text-sm font-black mb-4"></div>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between"><span class="text-slate-400">Saldo Inicial</span><span id="caixaSaldoInicial" class="font-black">R$ 0,00</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Dinheiro</span><span id="caixaDinheiro" class="font-black text-success">R$ 0,00</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">PIX</span><span id="caixaPix" class="font-black text-info">R$ 0,00</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Cartão</span><span id="caixaCartao" class="font-black text-gold">R$ 0,00</span></div>
+              <div class="flex justify-between border-t border-slate-800 pt-2"><span class="font-black uppercase">Total</span><span id="caixaTotal" class="font-black text-success text-lg">R$ 0,00</span></div>
+            </div>
+          </div>
+          <div class="col-span-7 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xs font-bold uppercase text-slate-400">Movimentações</h3>
+              <button onclick="abrirFormMov()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Nova</button>
+            </div>
+            <div class="overflow-y-auto max-h-96">
+              <table class="w-full text-sm">
+                <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+                  <tr><th class="text-left px-3 py-2">Data</th><th class="text-left px-3 py-2">Tipo</th><th class="text-left px-3 py-2">Descrição</th><th class="text-right px-3 py-2">Valor</th></tr>
+                </thead>
+                <tbody id="movTabela"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: ENTREGAS ===== -->
+      <section id="panel-entregas" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Entregas / Rotas</h2>
+          <button onclick="abrirFormEntrega()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Nova Entrega</button>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Cliente</th><th class="text-left px-4 py-3">Endereço</th><th class="text-left px-4 py-3">Status</th><th class="text-left px-4 py-3">Motorista</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="entTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: PROMOÇÕES ===== -->
+      <section id="panel-promocoes" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Promoções / Combos</h2>
+          <button onclick="abrirFormCombo()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Novo Combo</button>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Combo</th><th class="text-right px-4 py-3">Preço</th><th class="text-left px-4 py-3">Status</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="comboTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: RELATÓRIOS ===== -->
+      <section id="panel-relatorios" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Relatórios</h2>
+          <div class="flex items-center gap-2">
+            <input id="relDe" type="date" class="bg-navy-900 border border-slate-800 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-gold">
+            <span class="text-slate-500 text-xs">até</span>
+            <input id="relAte" type="date" class="bg-navy-900 border border-slate-800 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-gold">
+            <button onclick="relVendas()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Vendas</button>
+            <button onclick="relProdutos()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Produtos</button>
+            <button onclick="relClientes()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Clientes</button>
+            <button onclick="relComissao()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Comissão</button>
+            <button onclick="relFechamentos()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Fechamentos</button>
+            <button onclick="relCSV()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-file-csv mr-1"></i>Exportar CSV</button>
+            <button onclick="enviarRelatorioWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5a] text-white font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-brands fa-whatsapp mr-1"></i>Enviar Resumo</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+          <div class="col-span-7 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="relTitulo" class="text-xs font-bold uppercase text-slate-400">Relatório de Vendas</h3>
+              <span id="relTotal" class="text-sm font-black text-success"></span>
+            </div>
+            <div class="overflow-y-auto max-h-96">
+              <table class="w-full text-sm">
+                <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+                  <tr><th class="text-left px-3 py-2">Nº</th><th class="text-left px-3 py-2">Data</th><th class="text-left px-3 py-2">Cliente</th><th class="text-left px-3 py-2">Pagamento</th><th class="text-right px-3 py-2">Total</th></tr>
+                </thead>
+                <tbody id="relTabela"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="col-span-5 bg-navy-900 border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-xs font-bold uppercase text-slate-400 mb-4">Gráfico</h3>
+            <div id="relChart" class="chart-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: USUÁRIOS ===== -->
+      <section id="panel-usuarios" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Usuários</h2>
+          <button onclick="abrirFormUsuario()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-plus mr-1"></i>Novo Usuário</button>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-navy-950 text-[10px] uppercase text-slate-400">
+              <tr><th class="text-left px-4 py-3">Usuário</th><th class="text-left px-4 py-3">Nome</th><th class="text-left px-4 py-3">Perfil</th><th class="text-right px-4 py-3">Ações</th></tr>
+            </thead>
+            <tbody id="usuTabela"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL: CONFIGURAÇÕES ===== -->
+      <section id="panel-config" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Configurações</h2>
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+          <div class="col-span-6 bg-navy-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-xs font-bold uppercase text-slate-400">Dados da Empresa</h3>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Nome da Empresa</label>
+              <input id="cfgNome" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Telefone / WhatsApp</label>
+              <input id="cfgTelefone" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Endereço</label>
+              <input id="cfgEndereco" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Chave PIX (receber)</label>
+              <input id="cfgChavePix" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Cidade (NFC-e / PIX)</label>
+              <input id="cfgCidade" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Comissão de Vendedores (%)</label>
+              <input id="cfgComissao" type="number" step="0.1" min="0" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Valor do Ponto (R$)</label>
+              <input id="cfgPontosValor" type="number" step="0.01" min="0" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-4 text-sm focus:outline-none focus:border-gold">
+            </div>
+            <button onclick="salvarConfig()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-floppy-disk mr-1"></i>Salvar</button>
+          </div>
+          <div class="col-span-6 bg-navy-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-xs font-bold uppercase text-slate-400">Backup de Dados</h3>
+            <p class="text-[11px] text-slate-400">Exporte todos os dados em JSON ou importe um backup anterior.</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportarDados()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-download mr-1"></i>Exportar Dados</button>
+              <button onclick="backupBanco()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-database mr-1"></i>Backup do Banco</button>
+              <button onclick="document.getElementById('fileImport').click()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-upload mr-1"></i>Importar Dados</button>
+              <input id="fileImport" type="file" accept=".json" class="hidden" onchange="importarDados(this)">
+              <button onclick="resetarDados()" class="bg-danger/20 border border-danger/40 text-danger font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-trash mr-1"></i>Resetar Banco</button>
+            </div>
+          </div>
+          <div class="col-span-6 bg-navy-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-xs font-bold uppercase text-slate-400">Segurança da Conta (2FA)</h3>
+            <p class="text-[11px] text-slate-400">Ative a verificação em duas etapas (TOTP) no seu app autenticador.</p>
+            <div id="box2faStatus" class="text-[11px] text-slate-400"></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnAtivar2FA" onclick="abrir2FA()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-shield-halved mr-1"></i>Ativar 2FA</button>
+              <button id="btnDesativar2FA" onclick="desativar2FA()" class="hidden bg-danger/20 border border-danger/40 text-danger font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-shield-xmark mr-1"></i>Desativar 2FA</button>
+            </div>
+          </div>
+          <div class="col-span-6 bg-navy-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-xs font-bold uppercase text-slate-400">Trilha de Auditoria</h3>
+            <p class="text-[11px] text-slate-400">Registro das ações sensíveis (login, vendas, notas, backups).</p>
+            <button onclick="carregarAuditoria()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-list mr-1"></i>Ver Auditoria</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PDV (CATÁLOGO) ============ -->
+      <section id="panel-pdv" class="panel hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">PDV — Catálogo</h2>
+          <div class="relative w-full sm:w-80">
+            <input id="pdvBusca" type="text" placeholder="Buscar produto (nome ou código)..." class="w-full bg-navy-900 border border-slate-800 rounded-lg py-2 pl-3 pr-10 text-sm text-slate-200 focus:outline-none focus:border-gold">
+            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+            <div id="pdvSugestoes" class="hidden absolute top-full left-0 right-0 mt-1 bg-navy-950 border border-slate-800 rounded-xl overflow-hidden shadow-xl z-30"></div>
+          </div>
+        </div>
+        <div id="pdvCategorias" class="flex flex-wrap gap-2 mb-4"></div>
+        <div id="pdvCatalog" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+      </section>
+
+      <!-- ===== PAINEL: ETIQUETAS ===== -->
+      <section id="panel-etiquetas" class="panel hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-black uppercase tracking-tighter">Etiquetas de Preço</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="etiSelecionarTodos(true)" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Selecionar Todos</button>
+            <button onclick="etiSelecionarTodos(false)" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Limpar</button>
+            <button onclick="imprimirEtiquetas()" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors"><i class="fa-solid fa-print mr-1"></i>Imprimir Selecionadas</button>
+          </div>
+        </div>
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl p-5">
+          <div id="etiLista" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============ PDV (LATERAL DIREITA) ============ -->
+  <aside id="pos-sidebar" class="w-80 bg-navy-900 border-l border-slate-800 flex flex-col shrink-0">
+      <div class="p-6 h-full flex flex-col">
+        <div class="mb-4">
+          <h3 class="text-sm font-black uppercase tracking-tighter">Venda Atual</h3>
+          <div class="flex bg-navy-950 p-1 rounded-xl border border-slate-800 mt-3">
+            <button id="pdvTipoVarejo" onclick="setTipoVenda('Varejo')" class="flex-1 bg-gold text-navy-950 font-black py-2 rounded-lg text-xs uppercase tracking-tighter">Varejo</button>
+            <button id="pdvTipoAtacado" onclick="setTipoVenda('Atacado')" class="flex-1 text-slate-500 font-black py-2 rounded-lg text-xs uppercase tracking-tighter">Atacado</button>
+          </div>
+        </div>
+        <div id="pdvClienteBox" class="mb-3">
+          <label class="text-[10px] font-bold text-slate-400 uppercase mb-1 block">Cliente (opcional)</label>
+          <select id="pdvCliente" onchange="selecionarClientePDV()" class="w-full bg-navy-950 border border-slate-800 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-gold">
+            <option value="">Consumidor Final</option>
+          </select>
+          <div id="pdvClienteInfo" class="hidden mt-2 text-[10px] text-slate-400 bg-navy-950 rounded-lg p-2 space-y-1">
+            <div class="flex justify-between"><span>Pontos:</span><span id="pdvPontos" class="font-black text-gold">0</span></div>
+            <div class="flex items-center justify-between gap-2">
+              <span>Usar pontos:</span>
+              <input id="pdvPontosResgate" type="number" min="0" value="0" oninput="atualizarTotais()" class="w-20 bg-navy-900 border border-slate-800 rounded-lg py-1 px-2 text-right text-xs focus:outline-none focus:border-gold">
+            </div>
+            <div class="flex justify-between text-success"><span>Desconto pontos:</span><span id="pdvDescontoPontos">R$ 0,00</span></div>
+          </div>
+        </div>
+
+      <div id="cartVazio" class="flex-1 flex flex-col items-center justify-center text-slate-500">
+        <i class="fa-solid fa-cart-shopping text-4xl mb-3 opacity-40"></i>
+        <p class="text-xs font-bold uppercase">Carrinho vazio</p>
+        <p class="text-[10px]">Busque um produto acima</p>
+      </div>
+      <div id="cartItems" class="flex-1 overflow-y-auto no-scrollbar space-y-3 mb-6 hidden"></div>
+
+      <div class="border-t border-slate-800 pt-4 space-y-2 mb-6">
+        <div class="flex justify-between text-[11px] font-bold text-slate-500">
+          <span>Subtotal:</span><span id="cartSubtotal">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between text-[11px] font-bold text-slate-500 items-center">
+          <span>Desconto (R$):</span>
+          <input id="cartDesconto" type="number" min="0" step="0.01" value="0" oninput="atualizarTotais()" class="w-24 bg-navy-950 border border-slate-800 rounded-lg py-1 px-2 text-right text-xs focus:outline-none focus:border-gold">
+        </div>
+        <div class="flex justify-between items-end pt-2">
+          <span class="text-sm font-black uppercase tracking-tighter">Total:</span>
+          <span id="cartTotal" class="text-2xl font-black text-success leading-none">R$ 0,00</span>
+        </div>
+        <div id="pdvRecebidoBox" class="hidden mt-2 pt-2 border-t border-slate-800 space-y-1">
+          <div class="flex justify-between text-[11px] font-bold text-slate-500 items-center">
+            <span>Valor Recebido (R$):</span>
+            <input id="pdvRecebido" type="number" min="0" step="0.01" value="0" oninput="atualizarTotais()" class="w-24 bg-navy-950 border border-slate-800 rounded-lg py-1 px-2 text-right text-xs focus:outline-none focus:border-gold">
+          </div>
+          <div class="flex justify-between text-[11px] font-bold text-success"><span>Troco:</span><span id="pdvTroco">R$ 0,00</span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button id="payDinheiro" onclick="setPagamento('Dinheiro')" class="pay-btn flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-success/20 border border-success/30 text-success hover:bg-success/30 transition-all">
+          <i class="fa-solid fa-money-bill-1-wave text-xl"></i><span class="text-[9px] font-black uppercase">Dinheiro</span>
+        </button>
+        <button id="payPix" onclick="setPagamento('PIX')" class="pay-btn flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-info/20 border border-info/30 text-info hover:bg-info/30 transition-all">
+          <i class="fa-solid fa-qrcode text-xl"></i><span class="text-[9px] font-black uppercase">PIX</span>
+        </button>
+        <button id="payCartao" onclick="setPagamento('Cartão')" class="pay-btn flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl bg-gold/20 border border-gold/30 text-gold hover:bg-gold/30 transition-all">
+          <i class="fa-solid fa-credit-card text-xl"></i><span class="text-[9px] font-black uppercase">Cartão</span>
+        </button>
+      </div>
+
+  <button onclick="enviarOrcamentoWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white font-black py-3 rounded-2xl flex items-center justify-center gap-2 transition-all uppercase tracking-tighter mb-2">
+    <i class="fa-brands fa-whatsapp text-xl"></i> Enviar Orçamento
+  </button>
+  <button id="btnFinalizar" onclick="finalizarVenda()" class="w-full bg-success hover:bg-emerald-500 text-navy-950 font-black py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-success/20 transition-all uppercase tracking-tighter">
+    <i class="fa-solid fa-hand-holding-dollar text-xl"></i> Finalizar Venda
+  </button>
+    </div>
+  </aside>
+
+  <!-- ============ MODAL ============ -->
+  <div id="modal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-navy-900 border border-slate-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+        <h3 id="modalTitle" class="text-sm font-black uppercase tracking-tighter"></h3>
+        <button onclick="fecharModal()" class="text-slate-500 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="modalBody" class="p-6 space-y-4"></div>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-slate-800">
+        <button id="modalCancel" onclick="fecharModal()" class="bg-navy-800 hover:bg-navy-850 text-white font-bold text-xs uppercase px-4 py-2 rounded-lg transition-colors">Cancelar</button>
+        <button id="modalConfirm" class="bg-gold hover:bg-gold-hover text-navy-950 font-black text-xs uppercase px-4 py-2 rounded-lg transition-colors">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TOASTS ============ -->
+  <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2 w-80"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

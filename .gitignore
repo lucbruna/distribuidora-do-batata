@@ -1,0 +1,26 @@
+# Banco de dados (SQLite gerado em runtime)
+distribuidora.db
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# SO / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs
+*.log
+
+# Backups (contêm cópias do banco com dados de clientes)
+backups/
+
+# Backups exportados (opcional — descomente para versionar)
+# backup_*.json

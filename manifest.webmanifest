@@ -1,0 +1,18 @@
+{
+  "name": "Distribuidora do Batata — Painel Comercial",
+  "short_name": "Batata PDV",
+  "description": "Painel comercial de gestão e PDV para a Distribuidora do Batata",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "https://storage.googleapis.com/uxpilot-auth.appspot.com/gen_c630070dad_0edde9d9cce5d384.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
